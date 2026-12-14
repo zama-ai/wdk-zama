@@ -108,7 +108,7 @@ jobs:
           echo "Tag ${TAG} -> version ${version}, dist-tag ${dist_tag}"
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.22.1
           # No dependency cache in a release workflow: a poisoned cache could reach the published packages.
@@ -168,7 +168,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Bundles npm 11.19.1. Trusted publishing needs npm >= 11.5.1.
           node-version: 24.22.1
