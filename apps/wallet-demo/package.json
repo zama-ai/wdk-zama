@@ -13,13 +13,13 @@
     "lint:fix": "standard --fix \"**/*.{js,jsx}\""
   },
   "dependencies": {
-    "@tetherto/wdk": "1.0.0-beta.22",
-    "@zama-fhe/sdk": "3.7.1",
+    "@tetherto/wdk": "1.0.0-beta.24",
+    "@zama-fhe/sdk": "3.9.2",
     "@zama-fhe/wdk-protocol-swidge-zama": "0.1.0-alpha.1",
     "@zama-fhe/wdk-wallet-evm-zama": "0.1.0-alpha.1",
     "buffer": "6.0.3",
     "ethers": "6.17.0",
-    "next": "16.4.5",
+    "next": "16.5.1",
     "process": "0.11.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",

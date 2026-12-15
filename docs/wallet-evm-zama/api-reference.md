@@ -110,7 +110,7 @@ Disposes the Zama SDK (relayer worker pool) and the account.
 | `PermitRequiredError` | `ZamaWdkError` | yes | `tokens` |
 | `UnshieldPendingError` | `ZamaWdkError` | yes | `unwrapHash` |
 
-Messages never contain amounts, plaintexts or handles. The Zama SDK error is available as `cause`. WDK errors raised inside the account (`MaximumFeeExceededError`, `PolicyViolationError`, `ProviderRequiredError`) pass through unchanged.
+Messages never contain amounts, plaintexts or handles. The Zama SDK error is available as `cause`. WDK errors raised inside the account (`MaximumFeeExceededError`, `ProviderRequiredError`, and any `WdkError` a governing middleware throws) pass through unchanged.
 
 ## Adapter
 

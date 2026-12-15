@@ -28,7 +28,10 @@
     }
   },
   "overrides": {
-    "@tetherto/wdk-wallet": "1.0.0-beta.25",
-    "sharp": "file:apps/wallet-demo/stubs/sharp"
+    "@tetherto/wdk-wallet": "1.0.0-beta.28",
+    "sharp": "file:apps/wallet-demo/stubs/sharp",
+    "ethers": {
+      "ws": "8.23.1"
+    }
   }
 }

@@ -50,7 +50,7 @@ See [`examples/shield-via-swidge.js`](examples/shield-via-swidge.js) for a runna
 | `maxProtocolFeeBps` | Always passes: Zama charges no protocol fee on shield and unshield. |
 | `nativeTokenPrice` | Price of one native token (ETH) in units of the source token, used to value the network fee against `maxNetworkFeeBps`. |
 
-Under WDK policies the governed account hides its private configuration, so set `rpc` explicitly in the protocol configuration; otherwise reads fall back to the chain preset's public RPC.
+When a WDK middleware replaces the account with a governing wrapper, the wrapper can hide the account's private configuration, so set `rpc` explicitly in the protocol configuration; otherwise reads fall back to the chain preset's public RPC.
 
 ## Routing
 

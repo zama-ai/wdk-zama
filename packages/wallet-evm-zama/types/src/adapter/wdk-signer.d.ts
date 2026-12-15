@@ -2,8 +2,8 @@
  * A Zama SDK `GenericSigner` backed by a WDK EVM wallet account.
  *
  * Signing goes through `account.signTypedData` and every contract write through
- * `account.sendTransaction`, so WDK's `transactionMaxFee` check, registered policies and
- * middleware all apply. The adapter never touches seeds or private keys.
+ * `account.sendTransaction`, so WDK's `transactionMaxFee` check and any governing
+ * middleware apply. The adapter never touches seeds or private keys.
  *
  * @implements {GenericSigner}
  */
@@ -87,7 +87,7 @@ export type WriteContractConfig = import("@zama-fhe/sdk").WriteContractConfig;
 export type WalletAccountEvm = import("@tetherto/wdk-wallet-evm").WalletAccountEvm;
 /**
  * The subset of a WDK EVM account the signer relies on. Only public methods are used, so seed,
- * private-key, named and hardware signers all work, and WDK policies and middleware keep applying.
+ * private-key, named and hardware signers all work, and WDK middleware keeps applying.
  */
 export type WdkSignerAccount = {
     /**

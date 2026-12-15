@@ -1,7 +1,8 @@
-// Registration through WDK Core, with and without policies.
+// Registration through WDK Core, with and without a governing middleware.
 
 import { describe, expect, jest, test } from '@jest/globals'
-import WDK, { PolicyViolationError } from '@tetherto/wdk'
+import WDK from '@tetherto/wdk'
+import { WdkError } from '@tetherto/wdk-wallet'
 import WalletManagerEvmZama, { WalletAccountEvmZama, CUSDT_MOCK_SEPOLIA } from '@zama-fhe/wdk-wallet-evm-zama'
 import { WdkZamaSigner, disposeSharedZamaSdk } from '@zama-fhe/wdk-wallet-evm-zama/adapter'
 import { confidentialTransferContract } from '@zama-fhe/sdk'
@@ -47,17 +48,22 @@ describe('WDK Core', () => {
     wdk.dispose()
   })
 
-  test('policies registered on WDK Core govern transactions sent through the adapter', async () => {
+  test('a middleware that wraps the account governs transactions sent through the adapter', async () => {
     const rpc = fakeEip1193()
     const config = { chain: 'sepolia', rpc, relayer: 'node' }
     const wdk = new WDK(SEED).registerWallet('ethereum', WalletManagerEvmZama, { provider: rpc, zama: config })
 
-    wdk.registerPolicy([{
-      id: 'deny-sends',
-      name: 'Deny every transaction',
-      scope: 'project',
-      rules: [{ name: 'deny-all', operation: 'sendTransaction', action: 'DENY', conditions: [() => true] }]
-    }])
+    class DeniedError extends WdkError {}
+
+    // A governing wrapper: forwards public methods, refuses every transaction, hides private members.
+    wdk.registerMiddleware('ethereum', async (inner) => new Proxy(inner, {
+      get (target, key) {
+        if (key === 'sendTransaction') return async () => { throw new DeniedError('denied') }
+        if (typeof key === 'string' && key.startsWith('_')) return undefined
+        const value = Reflect.get(target, key, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      }
+    }))
 
     const account = await wdk.getAccount('ethereum', 0)
 
@@ -68,7 +74,7 @@ describe('WDK Core', () => {
     const signer = await WdkZamaSigner.create(account, CHAIN_ID)
     const call = confidentialTransferContract(CUSDT_MOCK_SEPOLIA, await account.getAddress(), '0x' + '11'.repeat(32), '0x')
 
-    await expect(signer.writeContract(call)).rejects.toBeInstanceOf(PolicyViolationError)
+    await expect(signer.writeContract(call)).rejects.toBeInstanceOf(DeniedError)
 
     // A per-account protocol builds against the governed account and resolves its RPC from the config.
     account.registerProtocol('confidential', ZamaShieldProtocol, config)

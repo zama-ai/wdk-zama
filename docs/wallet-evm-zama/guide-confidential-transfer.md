@@ -20,7 +20,7 @@ What happens:
 
 1. The module reads and decrypts the sender's confidential balance to check it covers the amount (a permit is needed; `confidentialTransfer` grants one if missing).
 2. The amount is encrypted on the client and an input proof is generated through the relayer.
-3. The transaction is sent through the account's `sendTransaction`, so `transactionMaxFee`, policies and middleware apply.
+3. The transaction is sent through the account's `sendTransaction`, so `transactionMaxFee` and middleware apply.
 
 ## Errors
 
