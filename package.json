@@ -7,11 +7,14 @@
   "workspaces": [
     "packages/wallet-evm-zama",
     "packages/protocol-swidge-zama",
-    "apps/wallet-demo"
+    "apps/wallet-demo",
+    "e2e"
   ],
   "scripts": {
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "lint:tests": "eslint --no-eslintrc -c .eslintrc.tests.cjs --ignore-pattern '**/tests/integration/**' 'packages/*/tests/**/*.js' 'e2e/specs/**/*.js' 'e2e/support/**/*.js'",
+    "test:mutation": "stryker run",
     "test": "npm test --workspaces --if-present",
     "test:integration": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js --projects packages/wallet-evm-zama packages/protocol-swidge-zama --testPathPattern tests/integration --runInBand --forceExit",
     "build:types": "npm run build:types --workspaces --if-present",
@@ -33,5 +36,10 @@
     "ethers": {
       "ws": "8.23.1"
     }
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/jest-runner": "10.1.1",
+    "eslint-plugin-jest": "28.14.0"
   }
 }

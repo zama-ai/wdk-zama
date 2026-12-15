@@ -51,10 +51,21 @@ jobs:
           [[ "$(command -v npm)" == */.safe-chain/* ]] || { echo "::error::npm is not wrapped by safe-chain: $(command -v npm)"; exit 1; }
           npm ci
 
+      # anvil runs the local chain of the e2e suite. Keep the version in step with the one that
+      # built e2e/fixtures/anvil-state.json (e2e/fixtures/build-state.sh).
+      - name: Set up Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.7.1
+          cache: false
+
       - name: Lint
         run: npm run lint
 
-      - name: Unit tests
+      - name: Check e2e story coverage
+        run: npm run check:stories -w e2e
+
+      - name: Tests (unit and e2e)
         run: npm test
 
       - name: Check generated types are up to date

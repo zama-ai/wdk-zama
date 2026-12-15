@@ -15,24 +15,27 @@ To report a security vulnerability, follow [SECURITY.md](SECURITY.md). Do not op
 
 ## Development setup
 
-You need Node.js 22.13 or newer.
+You need Node.js 22.13 or newer, and `anvil` from [Foundry](https://getfoundry.sh) for the e2e suite.
 
 ```bash
 git clone https://github.com/zama-ai/wdk-zama.git
 cd wdk-zama
 npm install
 npm run lint          # standard, all workspaces
-npm test              # jest unit tests (no network)
+npm run lint:tests    # the rules for test code (.eslintrc.tests.cjs)
+npm test              # unit tests and the e2e suite on a local chain (no network)
 npm run build:types   # regenerate packages/*/types from JSDoc
 ```
+
+The e2e suite is the main test layer. See [`e2e/README.md`](e2e/README.md).
 
 To run the Sepolia examples and integration tests, see [Development](README.md#development) in the README.
 
 ## Pull requests
 
 - Keep each pull request focused on one change.
-- Add or update unit tests for any behavior change.
-- Run `npm run lint`, `npm test` and `npm run build:types` before you push. CI fails if the generated types in `packages/*/types` are out of date.
+- For a behavior change, add or update its story in [`e2e/STORIES.md`](e2e/STORIES.md) and the e2e test tagged with it. `npm run check:stories -w e2e` checks the mapping.
+- Run `npm run lint`, `npm run lint:tests`, `npm test` and `npm run build:types` before you push. CI fails if the generated types in `packages/*/types` are out of date.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) for commit messages, for example `fix(wallet-evm-zama): ...`.
 - Pin new dependencies to exact versions.
 

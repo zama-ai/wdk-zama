@@ -1,0 +1,36 @@
+{
+  "name": "wdk-zama-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "End-to-end suite: both Zama WDK modules driven through their public API against a local chain with the cleartext FHEVM host stack.",
+  "license": "BSD-3-Clause-Clear",
+  "type": "module",
+  "scripts": {
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "check:stories": "node scripts/check-stories.mjs",
+    "lint": "standard",
+    "lint:fix": "standard --fix"
+  },
+  "dependencies": {
+    "@tetherto/wdk": "1.0.0-beta.24",
+    "@tetherto/wdk-wallet": "1.0.0-beta.28",
+    "@tetherto/wdk-wallet-evm": "1.0.0-beta.29",
+    "@zama-fhe/sdk": "3.9.2",
+    "@zama-fhe/wdk-protocol-swidge-zama": "0.1.0-alpha.1",
+    "@zama-fhe/wdk-wallet-evm-zama": "0.1.0-alpha.1",
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "@tetherto/wdk-policies": "1.0.0-beta.3",
+    "@tetherto/wdk-wallet-evm-erc-4337": "1.0.0-beta.30",
+    "cross-env": "10.1.0",
+    "espree": "9.6.1",
+    "jest": "30.5.2",
+    "standard": "17.1.2"
+  },
+  "standard": {
+    "env": [
+      "jest"
+    ]
+  }
+}
