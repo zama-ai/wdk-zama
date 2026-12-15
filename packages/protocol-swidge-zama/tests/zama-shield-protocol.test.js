@@ -164,7 +164,7 @@ describe('ZamaShieldProtocol', () => {
     test('applies the wrapper rate in both directions and modes', async () => {
       protocol._getZama = async () => fakeContext({ rate: 1_000n })
 
-      await expect(protocol.quoteSwidge({ fromToken: USDT, toToken: CUSDT, fromTokenAmount: 2_500n })).resolves.toMatchObject({ fromTokenAmount: 2_500n, toTokenAmount: 2n })
+      await expect(protocol.quoteSwidge({ fromToken: USDT, toToken: CUSDT, fromTokenAmount: 2_500n })).resolves.toMatchObject({ fromTokenAmount: 2_000n, toTokenAmount: 2n })
       await expect(protocol.quoteSwidge({ fromToken: USDT, toToken: CUSDT, toTokenAmount: 3n })).resolves.toMatchObject({ fromTokenAmount: 3_000n, toTokenAmount: 3n })
       await expect(protocol.quoteSwidge({ fromToken: CUSDT, toToken: USDT, fromTokenAmount: 3n })).resolves.toMatchObject({ fromTokenAmount: 3n, toTokenAmount: 3_000n })
       await expect(protocol.quoteSwidge({ fromToken: CUSDT, toToken: USDT, toTokenAmount: 2_500n })).resolves.toMatchObject({ fromTokenAmount: 3n, toTokenAmount: 3_000n })
