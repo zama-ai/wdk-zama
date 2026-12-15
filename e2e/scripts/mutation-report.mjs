@@ -38,7 +38,8 @@ function load (path) {
       mutants.push({
         ...mutant,
         file,
-        key: `${file}:${line}:${mutant.location.start.column}:${mutant.mutatorName}:${mutant.replacement ?? ''}`,
+        // Start and end: two mutants of one operator can share a start position.
+        key: `${file}:${line}:${mutant.location.start.column}-${mutant.location.end.line}:${mutant.location.end.column}:${mutant.mutatorName}:${mutant.replacement ?? ''}`,
         guard: guards.some(([from, to]) => line >= from && line <= to),
         killers: (mutant.killedBy ?? []).map(id => tests.get(id) ?? id)
       })

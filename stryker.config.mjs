@@ -16,5 +16,6 @@ export default {
   jsonReporter: { fileName: process.env.STRYKER_REPORT ?? 'reports/mutation/mutation.json' },
   clearTextReporter: { allowColor: false, logTests: false, reportScoreTable: true },
   concurrency: 6,
-  timeoutMS: 30000
+  // Added to 1.5x the measured test time. Unit tests run in milliseconds: MUTATION_TIMEOUT_MS=5000.
+  timeoutMS: Number(process.env.MUTATION_TIMEOUT_MS ?? 30000)
 }

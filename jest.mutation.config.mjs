@@ -4,9 +4,12 @@
 const ignored = ['<rootDir>/.claude/', '<rootDir>/.stryker-tmp/', '<rootDir>/reports/']
 const absolute = ignored.map(p => p.replace('<rootDir>', import.meta.dirname))
 
+// Absolute paths throughout: Stryker resolves a nested <rootDir> against the top-level rootDir,
+// so a project rooted at <rootDir>/packages/x would otherwise collect every test in the repo.
 const unit = (name) => ({
   displayName: `unit:${name}`,
-  rootDir: `<rootDir>/packages/${name}`,
+  rootDir: `${import.meta.dirname}/packages/${name}`,
+  roots: [`${import.meta.dirname}/packages/${name}`],
   testEnvironment: 'node',
   transform: {},
   testPathIgnorePatterns: ['/node_modules/', '/tests/integration/'],
@@ -15,10 +18,10 @@ const unit = (name) => ({
 
 const e2e = {
   displayName: 'e2e',
-  rootDir: '<rootDir>/e2e',
+  rootDir: `${import.meta.dirname}/e2e`,
   testEnvironment: 'node',
   transform: {},
-  testMatch: ['<rootDir>/specs/**/*.e2e.test.js'],
+  roots: [`${import.meta.dirname}/e2e/specs`],
   modulePathIgnorePatterns: absolute
 }
 
