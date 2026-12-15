@@ -45,6 +45,10 @@ Measured on the fixed source (commit f94613e onwards), with Stryker 10.1.1 over 
 (1,047 mutants). "Before" is the original unit suite. "After" is the remaining unit tests plus the
 e2e suite. Reports: `npm run test:mutation`, then `node e2e/scripts/mutation-report.mjs`.
 
+An earlier baseline of 84.46% is not used: in that run the unit projects also collected e2e specs
+(a nested `<rootDir>` resolved to the repo root, fixed in bcfb47c), so e2e tests killed some of its
+mutants. 78.76% is the original unit suite alone.
+
 ### Tests per class
 
 | Class | Before | After |
