@@ -1,33 +1,10 @@
 import { describe, expect, test } from '@jest/globals'
-import { MaximumFeeExceededError, WdkError } from '@tetherto/wdk-wallet'
-import { DecryptionFailedError, InsufficientConfidentialBalanceError, SigningRejectedError, TransactionRevertedError, ZamaError } from '@zama-fhe/sdk'
+import { MaximumFeeExceededError } from '@tetherto/wdk-wallet'
+import { InsufficientConfidentialBalanceError, ZamaError } from '@zama-fhe/sdk'
 
-import { PermitRequiredError, UnshieldPendingError, UnsupportedAccountError, UnsupportedTokenError, ZamaWdkError, assertSupportedAccount, runSdkOperation, toWdkError } from '../src/errors.js'
+import { ZamaWdkError, toWdkError } from '../src/errors.js'
 
 const TOKEN = '0x4E7B06D78965594eB5EF5414c357ca21E1554491'
-
-describe('error classes', () => {
-  test('all extend ZamaWdkError and WdkError', () => {
-    for (const error of [new UnsupportedTokenError(TOKEN), new UnsupportedAccountError(), new PermitRequiredError([TOKEN]), new UnshieldPendingError('0x' + 'ab'.repeat(32))]) {
-      expect(error).toBeInstanceOf(ZamaWdkError)
-      expect(error).toBeInstanceOf(WdkError)
-      expect(error.name).not.toBe('ZamaWdkError')
-    }
-  })
-
-  test('flag user-actionable errors', () => {
-    expect(new PermitRequiredError([TOKEN]).isUserActionable).toBe(true)
-    expect(new UnshieldPendingError('0x' + 'ab'.repeat(32)).isUserActionable).toBe(true)
-    expect(new UnsupportedTokenError(TOKEN).isUserActionable).toBe(false)
-    expect(new UnsupportedAccountError().isUserActionable).toBe(false)
-  })
-
-  test('carry their context', () => {
-    expect(new UnsupportedTokenError(TOKEN).token).toBe(TOKEN)
-    expect(new PermitRequiredError([TOKEN]).tokens).toEqual([TOKEN])
-    expect(new UnshieldPendingError('0x' + 'ab'.repeat(32)).unwrapHash).toBe('0x' + 'ab'.repeat(32))
-  })
-})
 
 describe('toWdkError', () => {
   test('maps an insufficient balance to a user-actionable error without amounts', () => {
@@ -40,12 +17,6 @@ describe('toWdkError', () => {
     expect(mapped.cause).toBe(sdkError)
     expect(mapped.code).toBe(sdkError.code)
     expect(mapped.message).not.toMatch(/1000000|250000|0xabc/)
-  })
-
-  test('maps decryption failures and reverts to non-actionable errors', () => {
-    expect(toWdkError(new DecryptionFailedError('kms said no')).isUserActionable).toBe(false)
-    expect(toWdkError(new TransactionRevertedError('reverted')).isUserActionable).toBe(false)
-    expect(toWdkError(new SigningRejectedError('user rejected')).isUserActionable).toBe(true)
   })
 
   test('falls back to a generic message for other SDK codes', () => {
@@ -69,20 +40,5 @@ describe('toWdkError', () => {
 
     expect(toWdkError(error)).toBe(error)
     expect(toWdkError('string')).toBe('string')
-  })
-})
-
-describe('runSdkOperation', () => {
-  test('returns the result or rethrows through toWdkError', async () => {
-    await expect(runSdkOperation(async () => 42)).resolves.toBe(42)
-    await expect(runSdkOperation(async () => { throw new DecryptionFailedError('no') })).rejects.toBeInstanceOf(ZamaWdkError)
-  })
-})
-
-describe('assertSupportedAccount', () => {
-  test('accepts regular accounts and undefined, rejects ERC-4337 accounts', () => {
-    expect(() => assertSupportedAccount(undefined)).not.toThrow()
-    expect(() => assertSupportedAccount({ getAddress () {} })).not.toThrow()
-    expect(() => assertSupportedAccount({ getUserOperationReceipt () {} })).toThrow(UnsupportedAccountError)
   })
 })

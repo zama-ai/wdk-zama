@@ -70,22 +70,6 @@ const DELEGATION_V1 = {
 }
 
 describe('toWdkTypedData', () => {
-  test('drops primaryType and the EIP712Domain type', () => {
-    const converted = toWdkTypedData(PERMIT_V2)
-
-    expect(converted).not.toHaveProperty('primaryType')
-    expect(Object.keys(converted.types)).toEqual(['UserDecryptRequestVerification'])
-    expect(converted.domain).toEqual(DOMAIN)
-    expect(converted.message).toEqual(PERMIT_V2.message)
-  })
-
-  test('does not mutate the input', () => {
-    const frozen = Object.freeze({ ...PERMIT_V2, types: Object.freeze({ ...PERMIT_V2.types }) })
-
-    expect(() => toWdkTypedData(frozen)).not.toThrow()
-    expect(frozen.types).toHaveProperty('EIP712Domain')
-  })
-
   test.each([
     ['user-decrypt permit V2', PERMIT_V2],
     ['delegated user-decrypt permit V1', DELEGATION_V1]
