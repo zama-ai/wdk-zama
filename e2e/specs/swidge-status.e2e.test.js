@@ -35,6 +35,9 @@ describe('tracking and recovering a shield or unshield', () => {
 
     const result = await alice.swidge.swidge({ fromToken: TOKENS.cusdt, toToken: TOKENS.usdt, fromTokenAmount: ONE })
 
+    // Checked later, after other activity on the chain.
+    await alice.mint(TOKENS.erc1363, ONE)
+
     await expect(alice.swidge.getSwidgeStatus(result.id)).resolves.toEqual({ status: 'completed', transactions: result.transactions })
   })
 
@@ -49,6 +52,7 @@ describe('tracking and recovering a shield or unshield', () => {
     world.rpc.heal()
 
     expect(interrupted.transactions).toEqual([{ hash: interrupted.hash, chain: 31337, type: 'source' }])
+    expect(interrupted.fees[0].amount).toBeGreaterThan(0n)
     await expect(alice.swidge.getSwidgeStatus(interrupted.id)).resolves.toMatchObject({ status: 'action-required' })
 
     // WDK builds a new protocol instance on every getSwidgeProtocol call: the id alone is enough.
@@ -110,7 +114,7 @@ describe('tracking and recovering a shield or unshield', () => {
     await expect(alice.swidge.getSwidgeStatus(done.id)).resolves.toEqual({ status: 'completed', transactions: [{ hash: done.hash, chain: 31337, type: 'source' }] })
   })
 
-  test('@story:S3.8 resuming refuses shields, foreign ids, unmined transactions and read-only protocols', async () => {
+  test('@story:S3.8 resuming refuses shields, foreign ids, unmined or failed transactions and read-only protocols', async () => {
     const alice = await world.actor('alice')
 
     await alice.holdConfidential(TOKENS.cusdt, ONE)
@@ -121,6 +125,20 @@ describe('tracking and recovering a shield or unshield', () => {
     await expect(alice.swidge.resumeSwidge(`31337:shield:${shield.hash ?? UNKNOWN_HASH}`)).rejects.toBeInstanceOf(ValueError)
     await expect(alice.swidge.resumeSwidge(`1:unshield:${UNKNOWN_HASH}`)).rejects.toBeInstanceOf(ValueError)
     await expect(alice.swidge.resumeSwidge(unshieldId)).rejects.toBeInstanceOf(NoSuchElementError)
+
+    // Mined, but nothing to resume: a reverted transaction, and one that requested no unwrap.
+    const wrapper = new Interface(['function finalizeUnwrap(bytes32 unwrapRequestId, bytes32[] handles, bytes cleartexts, bytes decryptionProof)'])
+    const reverted = await world.sendUnchecked({ from: alice.address, to: TOKENS.cusdt, gas: 500_000n, data: wrapper.encodeFunctionData('finalizeUnwrap', ['0x' + '00'.repeat(32), [], '0x', '0x']) })
+    const { hash: plain } = await alice.account.sendTransaction({ to: alice.address, value: 1n })
+
+    await alice.account.waitForTransaction(plain)
+
+    for (const hash of [reverted, plain]) {
+      const error = await alice.swidge.resumeSwidge(`31337:unshield:${hash}`).catch(e => e)
+
+      expect(error).toBeInstanceOf(ValueError)
+      expect(error.message).toBe('The unwrap transaction failed; there is nothing to resume.')
+    }
 
     const readOnly = new ZamaShieldProtocol(undefined, world.zamaConfig())
 

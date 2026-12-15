@@ -25,12 +25,14 @@ Each invariant and each refusal has exactly one result-level test. The test uses
 | No `chain` option on an RPC that is not a known Zama chain | `ZamaWdkError` | @story:C1.5 |
 | The RPC is on another chain than the `chain` option | `ZamaWdkError` | @story:C1.6 |
 | An unknown relayer | `ZamaWdkError` | @story:C1.7 |
+| An unknown chain name | `ZamaWdkError` | @story:C1.11 |
+| Account derivation from a signer that cannot derive (private key) | `InvalidSignerError` | @story:C1.2 |
 | A decrypt without a permit | `PermitRequiredError` | @story:W1.1 |
 | A plaintext balance read of a confidential token | `UnsupportedTokenError` | @story:W1.5 |
 | A use of a disposed account | `ZamaWdkError` | @story:W1.6 |
 | An invalid token address | `ValueError` | @story:W1.7 |
 | A non-positive or non-integer amount | `ValueError` | @story:W2.4 |
-| An amount above the balance (shield, transfer, unshield) | `ZamaWdkError`, user-actionable | @story:W2.3, W3.2, W4.4 |
+| An amount above the balance (shield, transfer, unshield, unshield through swidge) | `ZamaWdkError`, user-actionable | @story:W2.3, W3.2, W4.4, S2.8 |
 | An invalid recipient | `ValueError` | @story:W3.3 |
 | A sender on the wrapper's denylist | `ZamaWdkError`, not user-actionable | @story:W3.5 |
 | A malformed unwrap hash | `ValueError` | @story:W4.5 |
@@ -42,4 +44,4 @@ Each invariant and each refusal has exactly one result-level test. The test uses
 | A network fee cap without a native token price | `FeePriceRequiredError` | @story:S2.5 |
 | A network fee above the cap | `MaximumFeeExceededError` | @story:S2.6 |
 | An unknown, malformed or foreign swidge id | `NoSuchElementError` / `ValueError` | @story:S3.6 |
-| A resume of a shield, a foreign id, an unmined transaction, or without an account | `ValueError` / `NoSuchElementError` / `AccountRequiredError` | @story:S3.8 |
+| A resume of a shield, a foreign id, an unmined or failed transaction, or without an account | `ValueError` / `NoSuchElementError` / `AccountRequiredError` | @story:S3.8 |

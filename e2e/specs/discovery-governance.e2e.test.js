@@ -8,8 +8,8 @@ const world = useWorld()
 
 describe('finding the wrapper of an ERC-20', () => {
   test('@story:W5.1 the registry answers for a registered ERC-20', async () => {
-    // No pairs configured: only the on-chain registry can answer.
-    const alice = await world.actor('alice', { zama: world.zamaConfig({ pairs: [] }) })
+    // No pairs option at all: only the on-chain registry can answer.
+    const alice = await world.actor('alice', { zama: world.zamaConfig({ pairs: undefined }) })
 
     await expect(alice.account.getConfidentialTokenFor(TOKENS.erc1363)).resolves.toBe(TOKENS.cerc1363)
   })

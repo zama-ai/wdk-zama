@@ -34,6 +34,8 @@ describe('unshielding', () => {
 
     expect(error).toBeInstanceOf(UnshieldPendingError)
     expect(error.isUserActionable).toBe(true)
+    // The cause says why the finalize did not happen.
+    expect(error.cause).toBeInstanceOf(Error)
     await expect(alice.balanceOf(TOKENS.usdt)).resolves.toBe(0n)
 
     world.rpc.heal()
@@ -76,6 +78,13 @@ describe('unshielding', () => {
   test('@story:W4.5 resuming with a malformed hash is refused', async () => {
     const alice = await world.actor('alice')
 
-    await expect(alice.account.resumeUnshield({ token: TOKENS.cusdt, unwrapHash: '0x123' })).rejects.toBeInstanceOf(ValueError)
+    const hash = '0x' + 'ab'.repeat(32)
+
+    for (const unwrapHash of ['0x123', hash + '00', 'ff' + hash]) {
+      const error = await alice.account.resumeUnshield({ token: TOKENS.cusdt, unwrapHash }).catch(e => e)
+
+      expect(error).toBeInstanceOf(ValueError)
+      expect(error.message).toBe('Invalid unwrapHash: expected a transaction hash.')
+    }
   })
 })

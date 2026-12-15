@@ -43,20 +43,14 @@ describe('confidential transfers', () => {
     await expect(alice.account.confidentialTransfer({ token: 'cusdt', recipient: bob.address, amount: ONE })).rejects.toBeInstanceOf(ValueError)
   })
 
-  test('@story:W3.4 the quote scales with the configured gas estimate', async () => {
-    // No new blocks, so the fee rate stays the same between the quotes.
+  test('@story:W3.4 the quote charges the configured gas estimate at the max fee per gas', async () => {
+    // No new blocks, so the fee rate stays the same while we read it.
     await world.pauseMining()
 
-    const quote = async (confidentialTransfer) => {
-      const alice = await world.actor('alice', { zama: world.zamaConfig({ gasEstimates: { confidentialTransfer } }) })
+    const alice = await world.actor('alice', { zama: world.zamaConfig({ gasEstimates: { confidentialTransfer: 123_456n } }) })
+    const { maxFeePerGas } = await world.provider.getFeeData()
 
-      return (await alice.account.quoteConfidentialTransfer({ token: TOKENS.cusdt, recipient: alice.address, amount: ONE })).fee
-    }
-
-    const single = await quote(100_000n)
-
-    expect(single).toBeGreaterThan(0n)
-    await expect(quote(300_000n)).resolves.toBe(3n * single)
+    await expect(alice.account.quoteConfidentialTransfer({ token: TOKENS.cusdt, recipient: alice.address, amount: ONE })).resolves.toEqual({ fee: 123_456n * maxFeePerGas })
   })
 
   test('@story:W3.5 a sender on the denylist cannot transfer', async () => {

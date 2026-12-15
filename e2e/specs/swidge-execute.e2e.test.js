@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@jest/globals'
 import ZamaShieldProtocol, { AccountRequiredError, FeePriceRequiredError, MaximumFeeExceededError } from '@zama-fhe/wdk-protocol-swidge-zama'
+import { ZamaWdkError } from '@zama-fhe/wdk-wallet-evm-zama'
 
 import { ONE, ONE_DAI, TOKENS, useWorld } from '../support/world.js'
 
@@ -84,6 +85,19 @@ describe('executing a shield or unshield', () => {
     await expect(alice.balanceOf(TOKENS.usdt)).resolves.toBe(1_000n * ONE)
 
     await expect(alice.swidge.swidge({ fromToken: TOKENS.usdt, toToken: TOKENS.cusdt, fromTokenAmount: 1_000n * ONE }, { maxNetworkFeeBps: 10_000 })).resolves.toMatchObject({ toTokenAmount: 1_000n * ONE })
+    await expect(alice.balanceOf(TOKENS.usdt)).resolves.toBe(0n)
+  })
+
+  test('@story:S2.8 an unshield through swidge that fails before the unwrap throws and moves nothing', async () => {
+    const alice = await world.actor('alice')
+
+    await alice.holdConfidential(TOKENS.cusdt, ONE)
+
+    const error = await alice.swidge.swidge({ fromToken: TOKENS.cusdt, toToken: TOKENS.usdt, fromTokenAmount: 2n * ONE }).catch(e => e)
+
+    expect(error).toBeInstanceOf(ZamaWdkError)
+    expect(error.isUserActionable).toBe(true)
+    await expect(alice.confidentialBalanceOf(TOKENS.cusdt)).resolves.toBe(ONE)
     await expect(alice.balanceOf(TOKENS.usdt)).resolves.toBe(0n)
   })
 

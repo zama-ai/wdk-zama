@@ -31,14 +31,19 @@ describe('quoting a shield or unshield', () => {
     expect(swapQuote.fee).toBeGreaterThan(0n)
   })
 
-  test('@story:S1.2 an unshield quote takes longer and costs more gas than a shield', async () => {
-    const alice = await world.actor('alice')
+  test('@story:S1.2 quotes charge the gas of each phase at the max fee per gas, and an unshield takes longer', async () => {
+    // No new blocks, so the fee rate stays the same while we read it.
+    await world.pauseMining()
+
+    const gasEstimates = { approve: 1_000n, wrap: 20_000n, unwrap: 300_000n, finalizeUnwrap: 4_000_000n }
+    const alice = await world.actor('alice', { zama: world.zamaConfig({ gasEstimates }) })
+    const { maxFeePerGas } = await world.provider.getFeeData()
 
     const shield = await alice.swidge.quoteSwidge({ fromToken: TOKENS.usdt, toToken: TOKENS.cusdt, fromTokenAmount: ONE })
     const unshield = await alice.swidge.quoteSwidge({ fromToken: TOKENS.cusdt, toToken: TOKENS.usdt, fromTokenAmount: ONE })
 
-    expect(unshield).toMatchObject({ fromTokenAmount: ONE, toTokenAmount: ONE, estimatedDuration: 90 })
-    expect(unshield.fees[0].amount).toBeGreaterThan(shield.fees[0].amount)
+    expect(shield).toMatchObject({ estimatedDuration: 30, fees: [{ amount: 21_000n * maxFeePerGas }] })
+    expect(unshield).toMatchObject({ fromTokenAmount: ONE, toTokenAmount: ONE, estimatedDuration: 90, fees: [{ amount: 4_300_000n * maxFeePerGas }] })
   })
 
   test('@story:S1.3 at rate 10^12 quotes report what the wrapper moves', async () => {

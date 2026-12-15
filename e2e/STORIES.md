@@ -13,15 +13,16 @@ Status: `covered` (an e2e test runs it on every PR), `backlog` (not yet tested),
 | ID | Acceptance criterion | Status |
 | --- | --- | --- |
 | C1.1 | Registering `WalletManagerEvmZama` with WDK gives Zama accounts at the same addresses a plain EVM wallet derives. | covered |
-| C1.2 | An account from a named signer (`addSigner`) is a Zama account and reads its confidential balance. | covered |
-| C1.3 | `WalletAccountEvmZama.fromPrivateKey` gives a working Zama account. | covered |
+| C1.2 | A named signer gives a Zama account that reads its confidential balance. The manager hands out the same account each time, and refuses to derive from a private-key signer with `InvalidSignerError`. | covered |
+| C1.3 | Accounts built directly, from a private key or from a seed with or without a path, read their confidential balance. | covered |
 | C1.4 | The RPC can be a url, an EIP-1193 provider or an ethers provider: each one shields and decrypts. | covered |
-| C1.5 | With `chain` omitted and an RPC that is not a Zama chain, the first confidential call fails with a `ZamaWdkError` that says to set `chain`. | covered |
-| C1.6 | An RPC on another chain than the configured `chain` is refused with a `ZamaWdkError`. | covered |
-| C1.7 | An unknown relayer name is refused with a `ZamaWdkError`. | covered |
+| C1.5 | With `chain` omitted on an RPC that is not a known Zama chain, the error names the chain id and asks for the `chain` option. | covered |
+| C1.6 | An RPC on another chain than the `chain` option is refused, naming both chains. | covered |
+| C1.7 | An unknown relayer is refused, naming it. | covered |
 | C1.8 | An ERC-4337 smart account is refused with `UnsupportedAccountError` before any network call. | covered |
 | C1.9 | When the RPC is down on first use, the call fails, and the next call after the RPC recovers succeeds. | covered |
 | C1.10 | `rpc` in the Zama configuration takes precedence over the account's provider. | covered |
+| C1.11 | An unknown chain name is refused, and the error names it. | covered |
 
 ## Confidential balance
 
@@ -52,7 +53,7 @@ Status: `covered` (an e2e test runs it on every PR), `backlog` (not yet tested),
 | W3.1 | A confidential transfer moves the amount from the sender's decrypted balance to the recipient's, and returns a hash and fee. | covered |
 | W3.2 | Transferring more than the confidential balance fails with a user-actionable `ZamaWdkError` and sends nothing. | covered |
 | W3.3 | An invalid recipient or amount is refused with `ValueError`. | covered |
-| W3.4 | The transfer quote is the configured gas estimate times the current fee rate, so `gasEstimates` changes it. | covered |
+| W3.4 | The transfer quote is the configured gas estimate at the node's max fee per gas. | covered |
 | W3.5 | A sender on the wrapper's denylist cannot transfer: a non-actionable `ZamaWdkError`, and balances stay. | covered |
 
 ## Unshield
@@ -69,7 +70,7 @@ Status: `covered` (an e2e test runs it on every PR), `backlog` (not yet tested),
 
 | ID | Acceptance criterion | Status |
 | --- | --- | --- |
-| W5.1 | `getConfidentialTokenFor` returns the registry's wrapper for a registered ERC-20. | covered |
+| W5.1 | With no `pairs` option at all, the on-chain registry answers for a registered ERC-20. | covered |
 | W5.2 | An ERC-20 the registry does not know falls back to the configured pairs. | covered |
 | W5.3 | An ERC-20 nobody knows gives `null`. | covered |
 | W5.4 | On a chain without a registry, the configured pairs still answer. | covered |
@@ -86,7 +87,7 @@ Status: `covered` (an e2e test runs it on every PR), `backlog` (not yet tested),
 | ID | Acceptance criterion | Status |
 | --- | --- | --- |
 | S1.1 | A shield quote at rate 1 gives `toTokenAmount = toTokenAmountMin = fromTokenAmount`, one network fee in the native token (zero address, not included), 30 s and no price impact. The WDK swap interface quotes the same amounts. | covered |
-| S1.2 | An unshield quote gives 90 s and a higher network fee (unwrap + finalize). | covered |
+| S1.2 | A quote charges the configured gas of each phase at the node's max fee per gas: approve and wrap for a shield, unwrap and finalize for an unshield. An unshield takes 90 s, a shield 30 s. | covered |
 | S1.3 | At rate 10^12, exact-in and exact-out quotes in both directions report amounts the wrapper actually moves; a shield of less than one confidential unit is refused with `ValueError`. | covered |
 | S1.4 | Same-token, unknown-pair and cross-chain routes are refused with `UnsupportedRouteError`; `quoteSwap` reports them as `SwapError`. | covered |
 | S1.5 | Bad addresses, missing or double amounts, non-positive amounts, `minAmountOut` above the output and a recipient other than the account are refused with `ValueError`. | covered |
@@ -104,6 +105,7 @@ Status: `covered` (an e2e test runs it on every PR), `backlog` (not yet tested),
 | S2.5 | `maxNetworkFeeBps` without `nativeTokenPrice` is refused with `FeePriceRequiredError`. | covered |
 | S2.6 | A network fee above `maxNetworkFeeBps` is refused with `MaximumFeeExceededError` and sends nothing; a per-call cap overrides the configured one. | covered |
 | S2.7 | At rate 10^12, the executed shield reports the amount that left the wallet. | covered |
+| S2.8 | An unshield through swidge that fails before the unwrap (amount above the confidential balance) throws a user-actionable `ZamaWdkError` and moves nothing. | covered |
 
 ## Swap screen: status and recovery
 
@@ -116,7 +118,7 @@ Status: `covered` (an e2e test runs it on every PR), `backlog` (not yet tested),
 | S3.5 | A reverted transaction, and an unshield id whose transaction requested no unwrap, report `failed`. | covered |
 | S3.6 | An unknown hash is refused with `NoSuchElementError`; a malformed id or an id of another chain with `ValueError`. | covered |
 | S3.7 | When the RPC cannot serve logs, a finalized unshield still reports `completed`, without the destination transaction. | covered |
-| S3.8 | `resumeSwidge` refuses a shield id, another chain's id and an unmined transaction, and a protocol without a signing account. | covered |
+| S3.8 | `resumeSwidge` refuses a shield id, another chain's id, an unmined transaction, a reverted transaction or one that requested no unwrap, and a protocol without a signing account. | covered |
 
 ## Swap screen: discovery and lifecycle
 
