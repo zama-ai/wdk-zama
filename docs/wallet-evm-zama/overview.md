@@ -16,7 +16,7 @@ The module does not make an account private or anonymous.
 
 ## How it works
 
-The module turns the WDK account into a Zama SDK signer through its public `signTypedData` and `sendTransaction` methods. Seeds and private keys are never read. Because every transaction goes through `sendTransaction`, WDK's `transactionMaxFee`, registered policies and middleware all apply to confidential operations too.
+The module turns the WDK account into a Zama SDK signer through its public `signTypedData` and `sendTransaction` methods. Seeds and private keys are never read. Because every transaction goes through `sendTransaction`, WDK's `transactionMaxFee` and registered middleware apply to confidential operations too.
 
 Encryption, input proofs and decryption go through the Zama relayer. Decrypting a balance is a round trip to the relayer and the Zama KMS and takes seconds; do not decrypt on render.
 

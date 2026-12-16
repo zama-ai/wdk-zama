@@ -11,3 +11,7 @@ docs/internal/
 # Build output
 dist/
 .next/
+
+# Mutation testing
+reports/
+.stryker-tmp/

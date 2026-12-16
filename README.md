@@ -92,6 +92,7 @@ packages/
   protocol-swidge-zama/       @zama-fhe/wdk-protocol-swidge-zama
 apps/
   wallet-demo/                browser wallet demo (WDK Core + both modules, Sepolia)
+e2e/                          e2e suite: user stories, invariants, local chain fixtures
 docs/                         pages in WDK docs format
 ```
 
@@ -101,17 +102,19 @@ Dependency direction: `protocol-swidge-zama` → `wallet-evm-zama/adapter` → `
 
 ```bash
 npm install
-npm run lint          # standard, both packages
-npm test              # jest unit tests, both packages (no network)
+npm run lint          # standard, all workspaces
+npm test              # unit tests and the e2e suite on a local anvil chain (no network)
 npm run build:types   # regenerate types/ from JSDoc
 ```
+
+The e2e suite needs `anvil` from [Foundry](https://getfoundry.sh). See [`e2e/README.md`](e2e/README.md).
 
 Sepolia integration tests and the examples need an account with Sepolia ETH; the USDT mock is minted on demand. Copy `.env.example` to `.env` and fill in a seed or private key, then:
 
 ```bash
 npm run example:wallet     # shield, decrypted balance, confidential transfer, unshield
 npm run example:swidge     # the same through the swidge interface
-npm run test:integration   # the end-to-end flows, including an interrupted unshield
+npm run test:integration   # the main flows against Sepolia, including an interrupted unshield
 ```
 
 To try the modules in a browser wallet, run `npm run demo` and see [`apps/wallet-demo`](apps/wallet-demo).

@@ -81,8 +81,8 @@ export default class ZamaShieldProtocol extends SwidgeProtocol {
     /**
      * Resolves the input and output amounts of a request from the wrapper's rate.
      *
-     * The wrapper mints `floor(erc20 / rate)` confidential units on wrap and returns
-     * `confidential * rate` ERC-20 units on unwrap.
+     * The wrapper mints `floor(erc20 / rate)` confidential units on wrap, taking only
+     * `confidential * rate` ERC-20 units, and returns `confidential * rate` ERC-20 units on unwrap.
      *
      * @private
      * @param {Route} route - The route.

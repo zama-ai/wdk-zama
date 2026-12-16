@@ -2,7 +2,7 @@
 
 WDK community module adding [Zama](https://docs.zama.org/protocol) confidential tokens to EVM wallet accounts: decrypted confidential balances, confidential transfers, and shield / unshield between an ERC-20 and its confidential (ERC-7984) wrapper. Ships with USDT ↔ cUSDT on Ethereum mainnet and their mocks on Sepolia.
 
-It also exports the **adapter** (`@zama-fhe/wdk-wallet-evm-zama/adapter`) that turns any WDK EVM account into a Zama SDK signer. Only public account methods are used, so seed, private-key, named and hardware signers all work, and WDK fee caps, policies and middleware keep applying.
+It also exports the **adapter** (`@zama-fhe/wdk-wallet-evm-zama/adapter`) that turns any WDK EVM account into a Zama SDK signer. Only public account methods are used, so seed, private-key, named and hardware signers all work, and WDK fee caps and middleware keep applying.
 
 **Privacy statement.** Shield and unshield amounts are public: they are ERC-20 transfers into and out of the wrapper. Confidential balances and confidential-transfer amounts are encrypted. Sender and recipient addresses are always public.
 
@@ -107,7 +107,7 @@ Inherited methods keep their public behavior: `transfer()` on cUSDT is **not** a
 
 ### Errors
 
-`ZamaWdkError extends WdkError` (`isUserActionable`, `code`), `UnsupportedTokenError`, `UnsupportedAccountError` (ERC-4337), `PermitRequiredError`, `UnshieldPendingError`. Messages never contain amounts or handles; the original SDK error is the `cause`. WDK errors thrown by the account (`MaximumFeeExceededError`, `PolicyViolationError`) pass through unchanged.
+`ZamaWdkError extends WdkError` (`isUserActionable`, `code`), `UnsupportedTokenError`, `UnsupportedAccountError` (ERC-4337), `PermitRequiredError`, `UnshieldPendingError`. Messages never contain amounts or handles; the original SDK error is the `cause`. WDK errors thrown by the account (`MaximumFeeExceededError`, or any `WdkError` a governing middleware throws) pass through unchanged.
 
 ### Adapter (`@zama-fhe/wdk-wallet-evm-zama/adapter`)
 

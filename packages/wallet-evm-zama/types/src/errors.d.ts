@@ -3,7 +3,7 @@
  *
  * - A `WdkError` anywhere in the `cause` chain (e.g. `MaximumFeeExceededError` thrown by the
  *   account's `sendTransaction` and wrapped by the SDK) is returned as-is, so WDK fee caps and
- *   policies keep their native error types.
+ *   governing middleware keep their native error types.
  * - A `ZamaError` becomes a `ZamaWdkError` with a safe message and the original error as `cause`.
  * - Anything else is returned unchanged.
  *

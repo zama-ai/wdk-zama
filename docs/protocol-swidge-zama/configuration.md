@@ -12,9 +12,9 @@ Both caps can also be passed per call: `shield.swidge(options, { maxNetworkFeeBp
 
 If `maxNetworkFeeBps` is set without `nativeTokenPrice`, `swidge` throws `FeePriceRequiredError` rather than skipping the check.
 
-## RPC under WDK policies
+## RPC under a governing middleware
 
-When WDK policies govern the account, the account object handed to the protocol is a proxy that hides private members, including the account's RPC configuration. Set `rpc` explicitly in the protocol configuration in that case; otherwise reads fall back to the chain preset's public RPC.
+When a WDK middleware replaces the account with a governing wrapper, the account object handed to the protocol can hide private members, including the account's RPC configuration. Set `rpc` explicitly in the protocol configuration in that case; otherwise reads fall back to the chain preset's public RPC.
 
 ## Extra pairs
 

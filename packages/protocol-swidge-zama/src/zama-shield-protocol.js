@@ -533,8 +533,8 @@ export default class ZamaShieldProtocol extends SwidgeProtocol {
   /**
    * Resolves the input and output amounts of a request from the wrapper's rate.
    *
-   * The wrapper mints `floor(erc20 / rate)` confidential units on wrap and returns
-   * `confidential * rate` ERC-20 units on unwrap.
+   * The wrapper mints `floor(erc20 / rate)` confidential units on wrap, taking only
+   * `confidential * rate` ERC-20 units, and returns `confidential * rate` ERC-20 units on unwrap.
    *
    * @private
    * @param {Route} route - The route.
@@ -553,10 +553,20 @@ export default class ZamaShieldProtocol extends SwidgeProtocol {
     const rate = await this._readRate(route.pair.confidential)
 
     if (hasIn) {
-      const fromTokenAmount = toPositiveBigInt(options.fromTokenAmount, 'fromTokenAmount')
-      const toTokenAmount = route.direction === 'shield' ? fromTokenAmount / rate : fromTokenAmount * rate
+      const requested = toPositiveBigInt(options.fromTokenAmount, 'fromTokenAmount')
 
-      return { fromTokenAmount, toTokenAmount }
+      if (route.direction === 'unshield') {
+        return { fromTokenAmount: requested, toTokenAmount: requested * rate }
+      }
+
+      // The wrapper takes whole confidential units only: the remainder stays in the wallet.
+      const toTokenAmount = requested / rate
+
+      if (toTokenAmount === 0n) {
+        throw new ValueError(`fromTokenAmount is below one confidential unit (${rate} base units).`)
+      }
+
+      return { fromTokenAmount: toTokenAmount * rate, toTokenAmount }
     }
 
     // Exact-out: round the input up to what the wrapper needs, then report the output it will
