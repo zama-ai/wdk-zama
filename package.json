@@ -16,7 +16,7 @@
     "lint:tests": "eslint --no-eslintrc -c .eslintrc.tests.cjs --ignore-pattern '**/tests/integration/**' 'packages/*/tests/**/*.js' 'e2e/specs/**/*.js' 'e2e/support/**/*.js'",
     "test:mutation": "stryker run",
     "test": "npm test --workspaces --if-present",
-    "test:integration": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js --projects packages/wallet-evm-zama packages/protocol-swidge-zama --testPathPattern tests/integration --runInBand --forceExit",
+    "test:integration": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js --projects packages/wallet-evm-zama packages/protocol-swidge-zama --testPathPatterns tests/integration --runInBand --forceExit",
     "build:types": "npm run build:types --workspaces --if-present",
     "check:licenses": "node scripts/check-licenses.mjs",
     "example:wallet": "node --env-file-if-exists=.env packages/wallet-evm-zama/examples/shield-transfer-unshield.js",
