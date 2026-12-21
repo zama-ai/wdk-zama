@@ -24,7 +24,7 @@
     "@tetherto/wdk-policies": "1.0.0-beta.3",
     "@tetherto/wdk-wallet-evm-erc-4337": "1.0.0-beta.30",
     "cross-env": "10.1.0",
-    "espree": "9.6.1",
+    "espree": "11.2.0",
     "jest": "30.5.2",
     "standard": "17.1.2"
   },
