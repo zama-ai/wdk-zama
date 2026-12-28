@@ -46,7 +46,7 @@
     "@zama-fhe/sdk": "3.9.2",
     "@zama-fhe/wdk-wallet-evm-zama": "0.1.0-alpha.1",
     "bare-node-runtime": "1.5.6",
-    "viem": "2.58.13"
+    "viem": "2.58.14"
   },
   "devDependencies": {
     "@tetherto/wdk": "1.0.0-beta.24",
