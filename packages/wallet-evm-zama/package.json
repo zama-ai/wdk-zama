@@ -44,8 +44,8 @@
     "@tetherto/wdk-wallet-evm": "1.0.0-beta.29",
     "@zama-fhe/sdk": "3.9.2",
     "bare-node-runtime": "1.5.6",
-    "ethers": "6.17.0",
-    "viem": "2.58.13"
+    "ethers": "6.18.0",
+    "viem": "2.58.14"
   },
   "devDependencies": {
     "cross-env": "10.1.0",
